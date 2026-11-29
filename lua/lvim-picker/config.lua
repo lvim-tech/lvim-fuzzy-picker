@@ -44,6 +44,7 @@
 ---@field empty_text      string   Text shown when there are no results
 ---@field empty_preview   string   The preview placeholder text when nothing is focused
 ---@field list_wrap       boolean  Soft-wrap the list rows instead of truncating long matches
+---@field preview_wrap    boolean  Soft-wrap the preview (default true)
 ---@field scrollbar       boolean|table|nil  A thumb right of the list and the preview when there is more than shows: true / false, or { list = bool, preview = bool }; nil = lvim-ui's `config.scrollbar` (on)
 
 ---@type LvimPickerConfig
@@ -347,6 +348,10 @@ return {
     -- Soft-wrap the LIST rows (no "↳" continuation marker) so a match far to the right of a long row stays
     -- visible instead of being truncated off-screen. A per-call `opts.list_wrap` overrides it.
     list_wrap = false,
+
+    -- Soft-wrap the PREVIEW (no "↳" marker) so a long line of a file reads whole instead of being cut at the
+    -- panel's edge. A per-call `opts.preview_wrap` overrides it.
+    preview_wrap = true,
 
     -- The SCROLLBAR of the list and the preview (a thumb in the blank column right of the panel, shown when there is more than shows):
     -- `true` / `false` for both, or `{ list = true, preview = true }`. nil = the chassis' own setting (lvim-ui `config.scrollbar`, on by

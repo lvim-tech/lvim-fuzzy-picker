@@ -375,7 +375,7 @@ return function(ctx)
                 end,
                 keys = function(map, pan)
                     state.preview_pan = pan
-                    tame_win(pan.win, opts.preview_wrap == true) -- no "↳" marker; wrap off unless opted in
+                    tame_win(pan.win, opts.preview_wrap == nil and pkcfg.preview_wrap ~= false or opts.preview_wrap == true) -- no "↳" marker; per-call opt, else config (default on)
                     if pan.win and api.nvim_win_is_valid(pan.win) then
                         vim.wo[pan.win].number = want_numbers() -- line numbers in the preview
                     end

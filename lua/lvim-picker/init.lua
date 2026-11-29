@@ -402,7 +402,7 @@ end
 ---@field preview_file? boolean  preview the item's REAL file buffer (EDITABLE, 2-way synced) instead of `preview` lines; items need `path` (+ lnum/col)
 ---@field preview_side? "right"|"left"|"dynamic"|"hide"  where the preview sits (default `config.preview_side`); `dynamic` = full-width list + a peek float above it (native-qf style); `hide` = no preview (toggle with <C-e>)
 ---@field preview_numbers? boolean  show line numbers in the preview (default: `config.preview.numbers`, off)
----@field preview_wrap? boolean  soft-wrap the preview (default false)
+---@field preview_wrap? boolean  soft-wrap the preview (default: config.preview_wrap, true)
 ---@field list_wrap? boolean  soft-wrap the list rows (no "↳" marker) so far-right matches stay visible (default false)
 ---@field list_clip? string|false  the mark for text scrolled off a row's left edge; `false` switches the row scrolling off (default `config.list_clip`)
 ---@field empty_text? string  shown when there are no results (list body + preview winbar)
