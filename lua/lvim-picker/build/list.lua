@@ -175,7 +175,19 @@ return function(ctx)
     --     TOTAL the fixed pool.
     --   • LIVE grep → always a SINGLE number: rg IS the search (there is no separate pool to narrow against),
     --     so every found row is a matched row — a lone climbing match count is the honest display.
+    -- `count_fn` adds the row of the cursor to what `raw_count` says (the counter reads "7/25", with a query "7/12 (25)")
+    local raw_count
     function count_fn()
+        local r = raw_count()
+        if type(r) == "number" then
+            r = r > 0 and { current = r, total = r } or r
+        end
+        if type(r) == "table" and (r.current or 0) > 0 and state.sel and state.sel > 0 then
+            r = { current = r.current, total = r.total, pos = math.min(state.sel, r.current) }
+        end
+        return r
+    end
+    function raw_count()
         -- GREP CONTROLLER (Variant B): the blob holds ALL rg matches (up to the config.grep_max store ceiling; a
         -- pathological overflow is still TALLIED, never stored). The MODE decides the counter:
         --   • GREP mode — rg IS the search, nothing filters on top, so matched == total == the REAL rg match
