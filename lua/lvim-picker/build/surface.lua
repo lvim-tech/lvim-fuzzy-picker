@@ -225,7 +225,8 @@ return function(ctx)
                 hb[#hb + 1] = {
                     input = true,
                     prompt = prompt_text,
-                    placeholder = opts.placeholder,
+                    -- a live grep SEARCHES (the hint of lvim-ui); every other finder filters what it has
+                    placeholder = opts.placeholder or (not (opts.grep and opts.grep.live) and "C-f or / to filter" or nil),
                     prompt_hl = prompt_hl,
                     input_hl = input_hl,
                     filetype = "lvim-picker-prompt",

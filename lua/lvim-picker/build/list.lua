@@ -304,8 +304,21 @@ return function(ctx)
         -- empty ⇒ a SINGLE styled row (the "nothing to preview" bar, no winbar → no blank body row beneath)
         return has_results() and (preview_h() + 1) or 1
     end
+    --- What the preview HAS to show, its winbar included (not what the panel gives it): the surface keeps the
+    --- configured minimum height only as far as there is something to fill it with.
+    ---@return integer
+    function preview_content_rows()
+        if not has_results() then
+            return 0
+        end
+        if opts.preview_file then
+            return preview_h() + 1
+        end
+        local n = state.preview_picture and maxr or math.min(#(state.preview_lines or {}), maxr)
+        return n > 0 and n + 1 or 0
+    end
     function content_h()
-        return list_h() * 1000 + preview_h()
+        return preview_content_rows() * 1000000 + list_h() * 1000 + preview_h()
     end
 
     -- ── list viewport (virtualized render) ──────────────────────────────────

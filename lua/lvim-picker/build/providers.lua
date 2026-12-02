@@ -152,9 +152,11 @@ return function(ctx)
                 -- A match past the window's right edge is a row that says nothing about why it
                 -- matched. Scroll it in, fzf-style, unless the reader asked for wrapping instead.
                 if not list_wrap and clip_ellipsis ~= false then
-                    local fixed = src and src.locator_bytes and (#row - #(it.text or "") - lead + src.locator_bytes)
+                    -- only the TEXT scrolls: the mark column and the icon before it stay where they are
+                    local label = #row - #(it.text or "")
+                    local fixed = src and src.locator_bytes
                     row, spans, colour =
-                        clip_row(row, spans, lead, list_width(), clip_ellipsis or "…", fixed or nil, colour)
+                        clip_row(row, spans, label, list_width(), clip_ellipsis or "…", fixed or nil, colour)
                 end
                 lines[i] = row
                 local odd = (li % 2) == 1 -- stripe parity by LOGICAL index (stable while scrolling)
@@ -294,6 +296,9 @@ return function(ctx)
             size = function()
                 return math.max(40, math.floor(vim.o.columns * 0.5)), preview_panel_h() -- the PREVIEW's own height
             end,
+            content_rows = function()
+                return preview_content_rows()
+            end,
             update = up.update,
             item = up.item, -- the focused location (lnum/col), so the dynamic peek can position its cursor
             reset = up.reset, -- so the dynamic peek float re-asserts the file winbar on a fresh window
@@ -314,6 +319,9 @@ return function(ctx)
                     -- the sync `fetch_preview` for in-memory finders, or ASYNC for file finders). With results
                     -- +1 for the winbar; with NO results a single tinted `[no matches]` row.
                     return math.max(40, math.floor(vim.o.columns * 0.5)), preview_panel_h() -- the PREVIEW's own height
+                end,
+                content_rows = function()
+                    return preview_content_rows()
                 end,
                 update = function(pan)
                     -- The winbar shows the file that is ACTUALLY displayed: `state.preview_loc` (the async

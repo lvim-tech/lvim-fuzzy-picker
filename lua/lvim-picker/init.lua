@@ -408,7 +408,7 @@ end
 ---@field title_pos? "left"|"center"|"right"  title alignment override for THIS open (default: `config.title_pos`, layout-independent)
 ---@field counter? string  match-count placement: "footer" (default — the bottom-right border) | "title" (folded into the border-title)
 ---@field prompt? string  the query prompt prefix (default "󰅂 ")
----@field placeholder? string  the hint in the empty query field (default "type to search…")
+---@field placeholder? string  the hint in the empty query field (default "C-f or / to filter"; "type to search…" for a live grep)
 ---@field start_in_list? boolean  open with the cursor on the LIST (normal mode), not in the query: `/` or `C-f` types
 ---@field hints? fun(ctx: "prompt"|"list", item: any): { key: string, name: string }[]  REPLACES the footer legend (the caller says exactly which buttons show, per selected row); re-asked whenever the selection moves
 ---@field keys? { key: string, name?: string, mode?: "n"|"i", keep_insert?: boolean, run: fun(item: any, close: fun()) }[]  extra row actions (split, code action…); `name` adds a footer hint; `mode` restricts the binding to the LIST (n) or the PROMPT (i) — absent = both; `keep_insert` keeps the query in insert mode after the action
