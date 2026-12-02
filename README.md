@@ -15,10 +15,13 @@ Requires **Neovim >= 0.12.x**, [lvim-utils](https://github.com/lvim-tech/lvim-ut
 [lvim-ui](https://github.com/lvim-tech/lvim-ui) and [lvim-fuzzy](https://github.com/lvim-tech/lvim-fuzzy-nvim)
 (the shared matching engine — lvim-fuzzy-core, the same as the terminal finder; its native library is
 required). `fd` (or `rg` / `find`) lists files, `rg` greps. Optional:
-[lvim-hud](https://github.com/lvim-tech/lvim-hud) (statusline title overlay) and
+[lvim-hud](https://github.com/lvim-tech/lvim-hud) (statusline title overlay),
+[lvim-image](https://github.com/lvim-tech/lvim-image) (pictures drawn in the preview) and
 [lvim-msgarea](https://github.com/lvim-tech/lvim-msgarea) (the `area` dock in the message zone).
 
 ## Installation
+
+[lvim-pack](https://github.com/lvim-tech/lvim-pack) reads the plugin's `pack.lua` and installs what it requires by itself; with `vim.pack` or any other manager, list those dependencies yourself.
 
 ### lvim-installer (recommended)
 

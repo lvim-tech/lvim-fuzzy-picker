@@ -63,7 +63,7 @@ function M.check()
     end
 
     -- Optional integrations.
-    if has("lvim-utils.dock") then
+    if has("lvim-utils.dock") and has("lvim-picker.config") then
         ok(
             "lvim-utils.dock present — each finder KIND is a dock-stack entry; "
                 .. "natural close parks+remembers (cycle <Leader>n/p, kill <Leader>x, menu <Leader>m)"
@@ -87,12 +87,13 @@ function M.check()
             end
         end
     else
-        info(
-            "lvim-utils.dock not available — finders fall back to the classic one-open-at-a-time replace-in-place (optional)"
-        )
+        err("lvim-utils.dock or lvim-picker.config failed to load — lvim-utils is required (update it)")
     end
     -- the plugin host: the picture / PDF / archive previews and the open rule come from the shared plugins
-    local which = require("lvim-utils.pluginhost").which
+    local has_host, host = pcall(require, "lvim-utils.pluginhost")
+    local which = has_host and host.which or function()
+        return nil
+    end
     if which("lvim-plugin") then
         ok("lvim-plugin found — the picture / PDF / archive / table previews and the open rule come from the shared plugins")
     else

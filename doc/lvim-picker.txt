@@ -30,7 +30,8 @@ a finder in the terminal there is lvim-fuzzy-cli.
 - lvim-utils, lvim-ui and lvim-fuzzy (the shared matching engine — every finder
   ranks through it; its native library is required)
 - `fd` (or `rg` / `find`) to list files, `rg` to grep
-- optional: lvim-hud (statusline overlay), lvim-msgarea (the `area` dock)
+- optional: lvim-hud (statusline overlay), lvim-image (pictures in the
+  preview), lvim-msgarea (the `area` dock)
 
 ==============================================================================
 3. INSTALLATION                                        *lvim-picker-installation*
@@ -38,6 +39,9 @@ a finder in the terminal there is lvim-fuzzy-cli.
 lvim-installer (recommended): >vim
     :LvimInstaller plugins
 <
+lvim-pack reads the plugin's pack.lua and installs what it requires by itself;
+with vim.pack or any other manager, list those dependencies yourself.
+
 Native (vim.pack): >lua
     vim.pack.add({
         { src = "https://github.com/lvim-tech/lvim-utils" },
@@ -97,10 +101,6 @@ The dock keys (from lvim-utils.dock) apply while a finder is focused:
     <Leader>x               kill the visible finder, reveal the next on the stack
     <Leader>m               a menu of every live (parked or visible) dock
                             consumer across all layouts
-
-Without the dock manager (an older lvim-utils) the picker falls back to the
-classic "one finder open at a time" behaviour — opening a finder replaces the
-previous one in place.
 
                                                         *lvim-picker-dock_stack*
 `config.dock.dock_stack` (default `true`) selects the mode for the picker's OWN
