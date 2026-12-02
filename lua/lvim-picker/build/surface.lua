@@ -423,9 +423,8 @@ return function(ctx)
                     -- (no neighbour revealed, focus returns to the editor). Only `<Leader>x` (dock M.close →
                     -- consumer.close) truly forgets the rebuild + drops the entry from the stack. Pass the STORED
                     -- dock entry KEY (id, layout), not a reconstructed one.
-                    local d = get_dock()
-                    if d and entry_keys[sk] then
-                        pcall(d.parked, entry_keys[sk])
+                    if entry_keys[sk] then
+                        pcall(get_dock().parked, entry_keys[sk])
                     end
                 end
                 if live[sk] == state then

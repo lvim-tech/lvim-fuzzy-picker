@@ -33,11 +33,8 @@ return function(ctx)
         -- frame, so the focus-aware veil would lift (bright editor) before the consumer's reopened panel re-dims
         -- it. The hold suppresses that lift; the scheduled release reconciles against the settled focus. The lift
         -- race is focus-driven (layout-independent); the ZONE handoff below is the area-only coalescing part.
-        local ok_dim, dim = pcall(require, "lvim-utils.dim")
-        local held = ok_dim and type(dim.hold_backdrop) == "function"
-        if held then
-            dim.hold_backdrop(true)
-        end
+        local dim = require("lvim-utils.dim")
+        dim.hold_backdrop(true)
         local ok, err = pcall(function()
             if opts.layout == "area" then
                 require("lvim-ui.surface").zone_handoff(fn)
@@ -45,11 +42,9 @@ return function(ctx)
                 fn()
             end
         end)
-        if held then
-            -- Event-driven release: settle on a protected WinEnter (the reopened panel), not a fixed schedule
-            -- that could land on the transient editor focus-fall and reconcile to a lift.
-            dim.release_backdrop_when_settled()
-        end
+        -- Event-driven release: settle on a protected WinEnter (the reopened panel), not a fixed schedule
+        -- that could land on the transient editor focus-fall and reconcile to a lift.
+        dim.release_backdrop_when_settled()
         if not ok then
             error(err)
         end

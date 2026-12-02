@@ -152,9 +152,6 @@ The dock keys (from lvim-utils.dock) apply while a finder is focused:
 - `<Leader>x` — kill the visible finder and reveal the next one on the stack;
 - `<Leader>m` — a menu of every live (parked or visible) dock consumer (finders, terminal, …) across all layouts.
 
-Without the dock manager (an older lvim-utils) the picker falls back to the classic "one finder open at a
-time" behaviour — opening a finder replaces the previous one in place.
-
 ### Per-call docking (programmatic callers)
 
 `config.dock.dock_stack` / `config.dock.force` are the picker's OWN defaults for the direct `:LvimPicker`

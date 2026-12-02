@@ -151,16 +151,10 @@ M._preview_matches = rows.preview_matches -- internal test seam
 -- surface `state` is exposed via `live[sk]` (`.st` / `.input_buf` / `.list_pan` / `.preview_pan`), so the
 -- consumer's `buffers` / `focus` / `is_current` read it.
 
----@type table|false|nil  cached lvim-utils.dock module (nil = unprobed, false = probed & absent)
-local dock_mod = nil
---- The dock-stack manager, or nil when unavailable — then the picker docks directly, un-managed.
----@return table?
+--- The dock-stack manager.
+---@return table
 local function get_dock()
-    if dock_mod == nil then
-        local ok, m = pcall(require, "lvim-utils.dock")
-        dock_mod = ok and m or false
-    end
-    return dock_mod or nil
+    return require("lvim-utils.dock")
 end
 
 -- ── per-(kind, layout) state ─────────────────────────────────────────────────
@@ -452,21 +446,20 @@ build = function(opts, kind)
     end
 end
 
---- Route a finder-KIND open through the dock stack. MANAGED (the caller already resolved: dock manager present
---- AND a stable key AND the effective `dock_stack` flag): remember the `rebuild` closure (the dock's `is_alive`
+--- Route a finder-KIND open through the dock stack. MANAGED (the caller already resolved: a stable key
+--- AND the effective `dock_stack` flag): remember the `rebuild` closure (the dock's `is_alive`
 --- reads it), refresh the consumer's live name / icon / layout / anchored `slot` (force) override, and
 --- SHOW-OR-CREATE it through the dock — which dedups by id and enforces one-visible-per-layout (parking any
 --- OTHER visible consumer there), then calls the consumer's `show`, which runs the rebuild. UN-MANAGED (no
---- manager / no key / `dock_stack = false`): just run `rebuild()` (the classic replace-in-place).
----@param managed boolean  route through the dock stack (dock present AND `kind` AND the effective `dock_stack`)
+--- key / `dock_stack = false`): just run `rebuild()` (the classic replace-in-place).
+---@param managed boolean  route through the dock stack (`kind` AND the effective `dock_stack`)
 ---@param kind string?    the dock kind (nil ⇒ un-managed)
 ---@param layout string  the dock layout this kind occupies ("area"|"bottom"|"float")
 ---@param meta { title?: string, icon?: string }  entry display name / glyph source (falls back to KIND_META)
 ---@param rebuild fun()  (re)materialises this (kind, layout) slot's surface from its remembered opts
 ---@param slot? table  the consumer's anchored geometry (force) override for `dock.slot` (nil = inherit central)
 local function route(managed, kind, layout, meta, rebuild, slot)
-    local d = get_dock()
-    if managed and d and kind then
+    if managed and kind then
         -- FILE the rebuild + open under the (kind, layout) slot key — so opening the SAME kind in another layout
         -- is a SEPARATE entry with its own consumer / surface, and STORE the dock's returned entry key to pass
         -- back to the lifecycle APIs.
@@ -477,7 +470,7 @@ local function route(managed, kind, layout, meta, rebuild, slot)
         c.name = (meta and meta.title) or (km and km.name) or kind
         c.icon = (meta and meta.icon) or (km and km.icon) or "󰍉"
         c.slot = slot -- ANCHORED force override → do_show feeds it to dock.slot as ctx.rect
-        entry_keys[sk] = d.open(c) -- STORE the returned (id, layout) entry key for parked/refresh_leader/dropped
+        entry_keys[sk] = get_dock().open(c) -- STORE the returned (id, layout) key for parked/refresh_leader/dropped
     else
         rebuild()
     end
@@ -488,11 +481,11 @@ end
 --- scroll the preview, `<CR>` confirms, `<C-c>` cancels, `<Esc>`/`<C-f>` → NORMAL. NORMAL list: `j`/`k`
 --- move, `<C-d>/<C-u>` scroll preview, `<C-l>`/`<C-h>` panel nav, filter hotkeys, `q` close, `/` → typing.
 ---
---- Participates in the shared DOCK STACK (lvim-utils.dock) when present: each finder KIND is its own entry
+--- Participates in the shared DOCK STACK (lvim-utils.dock): each finder KIND is its own entry
 --- (`id = "lvim-picker:<kind>"`, keyed by `opts.key` — else a slug of the title), one visible per layout,
 --- cyclable with `<Leader>n`/`<Leader>p`, killable with `<Leader>x`, listed in the `<Leader>m` menu. Opening
 --- another kind in the same layout PARKS this one (restorable); re-opening a live kind rebuilds it fresh in
---- place. Without the dock (or a resolvable key) it falls back to the classic replace-in-place open.
+--- place. Without a resolvable key it falls back to the classic replace-in-place open.
 ---@param opts LvimPickerOpts
 function M.open(opts)
     opts = opts or {}
@@ -504,10 +497,10 @@ function M.open(opts)
     if stack == nil then
         stack = (config or {}).dock and config.dock.dock_stack
     end
-    -- MANAGED only when the dock is present AND a key resolves AND the effective dock_stack is on — the rebuild
+    -- MANAGED only when a key resolves AND the effective dock_stack is on — the rebuild
     -- then passes that key to `build` (managed: skip close_active, register `live`, do the on_close dock
     -- bookkeeping); un-managed passes nil (the classic `source.close_active` replace-in-place).
-    local managed = get_dock() ~= nil and key ~= nil and stack ~= false
+    local managed = key ~= nil and stack ~= false
     -- The consumer's anchored force override for the stack path: per-call `opts.force[layout]` wins, else own
     -- `config.dock.force[layout]` (empty {} = inherit). build recomputes the SAME for its surface slot either way.
     local eff_force = (opts.force and opts.force[opts.layout])
