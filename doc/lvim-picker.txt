@@ -63,6 +63,16 @@ a Lua function: >vim
     local pick = require("lvim-picker")
     pick.files()  pick.grep()  pick.buffers()  pick.git_files()  pick.marks()
 <
+OPENING                                                       *lvim-picker-open*
+
+A finder opens in NORMAL mode on the list; `/` or <C-f> types the query.
+`start_in_list = false` opens it typing instead, and a call's own
+`start_in_list` wins over the setting.
+
+<CR> opens the focused row and closes the finder. `O` (`keys.open_keep`) opens
+the focused file in the window the finder was opened from and stays in the
+finder.
+
 KEYMAP CHEATSHEET                                              *lvim-picker-help*
 
 <Esc> (off the query, onto the list) then `g?` — or the `help` chip on the footer

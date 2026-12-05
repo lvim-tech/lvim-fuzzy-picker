@@ -17,6 +17,7 @@ local M = {}
 ---@type { [1]: string, [2]: string, [3]: boolean?, fixed?: string }[]
 local HELP = {
     { "accept", "open the focused item", fixed = "<CR>" },
+    { "open_keep", "open the file and stay in the finder" },
     { "vsplit", "open in a vertical split", true }, -- true = an open_methods entry (its `n` key)
     { "hsplit", "open in a horizontal split", true },
     { "mark", "toggle the row's mark (multi-select)" },

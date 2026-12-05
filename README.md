@@ -77,6 +77,14 @@ pick.commands()
 pick.colorschemes()
 ```
 
+### Opening
+
+A finder opens in NORMAL mode on the list; `/` or `<C-f>` types the query. `start_in_list = false` opens it
+typing instead, and a call's own `start_in_list` wins over the setting.
+
+`<CR>` opens the focused row and closes the finder. `O` (`keys.open_keep`) opens the focused file in the window
+the finder was opened from and stays in the finder.
+
 ### Keymap cheatsheet
 
 Press **`<Esc>`** (off the query, onto the list) and then **`g?`** — or click the **`help` chip** on the
@@ -288,6 +296,8 @@ require("lvim-picker").setup({
     preview_cache = 32,
     -- (file previews) hard cap on lines materialised per preview (bounds a deep match in a huge file).
     preview_max_lines = 2000,
+    -- open in normal mode on the list (false = typing in the query)
+    start_in_list = true,
     -- The keys you can rebind (a value is a single key or a list; "" / {} disables it). Fixed: <CR> open,
     -- j/k (list) or C-j/C-k (prompt) move, C-d/C-u preview, / or C-f back to typing, q/<Esc> close.
     -- Extra row actions: `{ key, name?, mode?, run(item, close) }`. `name` adds a footer hint. `mode`

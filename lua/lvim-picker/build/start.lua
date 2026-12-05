@@ -80,7 +80,7 @@ return function(ctx)
         })
     end
 
-    if opts.start_in_list then
+    if start_in_list then
         -- the surface enters the query on open (scheduled): leave it once that has happened
         vim.defer_fn(function()
             if not state.closed then

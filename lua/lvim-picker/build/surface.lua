@@ -224,6 +224,7 @@ return function(ctx)
                 end
                 hb[#hb + 1] = {
                     input = true,
+                    enter = not start_in_list, -- opening in normal mode: the query is not entered at all
                     prompt = prompt_text,
                     -- a live grep SEARCHES (the hint of lvim-ui); every other finder filters what it has
                     placeholder = opts.placeholder or (not (opts.grep and opts.grep.live) and "C-f or / to filter" or nil),
@@ -361,6 +362,7 @@ return function(ctx)
             bars = {
                 {
                     items = footer_items,
+                    align = "left",
                 },
             },
         },

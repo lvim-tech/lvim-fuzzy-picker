@@ -52,6 +52,11 @@ return function(ctx)
             end
         end,
     }
+    -- a call's own `start_in_list` wins over the configured one, `false` included
+    start_in_list = opts.start_in_list
+    if start_in_list == nil then
+        start_in_list = config.start_in_list
+    end
     opener = api.nvim_get_current_win() -- the editor window the finder opened from (for the top-edge escape)
 
     -- Every highlight group is configurable + shared via `config.hl` (fall back to the built-in

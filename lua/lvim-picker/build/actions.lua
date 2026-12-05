@@ -93,6 +93,37 @@ return function(ctx)
             end
         end)
     end
+    --- Open the focused row in the window the finder was opened from and STAY in the finder (`keys.open_keep`).
+    --- Only a row that stands for a file or a buffer: another finder's confirm (a command, a colorscheme …) is
+    --- not an "open", and some of them type into whatever has the cursor.
+    confirm_keep = function()
+        local it = state.filtered[state.sel]
+        if not (it and opts.on_confirm) then
+            return
+        end
+        local src = it._src
+        local loc = opts.preview_file_of and opts.preview_file_of(src)
+        local path = (loc and loc.path) or (type(src) == "table" and src.path)
+        if path == "" then
+            path = nil
+        end
+        if not (path or (type(src) == "table" and src.bufnr)) or (path and vim.fn.isdirectory(path) == 1) then
+            return
+        end
+        if path and require("lvim-picker.media").open_external(path) then
+            return
+        end
+        if not (opener and api.nvim_win_is_valid(opener)) then
+            vim.notify("lvim-picker: the window the finder was opened from is gone", vim.log.levels.WARN)
+            return
+        end
+        local ok, err = pcall(api.nvim_win_call, opener, function()
+            opts.on_confirm(src)
+        end)
+        if not ok then
+            vim.notify("lvim-picker: " .. tostring(err), vim.log.levels.WARN)
+        end
+    end
     -- Dismiss the finder (no choice). Shared by the prompt (<C-c>) and NORMAL-mode list (q / <Esc>).
     cancel = function()
         vim.cmd("stopinsert")
@@ -151,6 +182,10 @@ return function(ctx)
                 { key = "<CR>", name = "open" },
                 { key = "C-j/k", name = "move" },
             }
+        end
+        local keep = keylist(kcfg.open_keep)[1]
+        if ctx == "list" and keep and opts.preview_file_of then
+            hints[#hints + 1] = { key = klabel(keep), name = "open, stay" }
         end
         do -- open in a split: `v`/`x` on the list, `C-v`/`C-x` while typing (config.keys.open_methods)
             local om = kcfg.open_methods or {}
@@ -211,7 +246,7 @@ return function(ctx)
     function set_footer_ctx(ctx)
         state.footer_ctx = ctx
         if state.st and state.st.set_footer then
-            state.st.set_footer({ bars = { { items = build_footer(ctx) } } })
+            state.st.set_footer({ bars = { { items = build_footer(ctx), align = "left" } } })
         end
     end
     state.refresh_footer = function()

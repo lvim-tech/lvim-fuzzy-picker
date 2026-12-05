@@ -14,6 +14,7 @@
 ---@field max_rows        integer? Optional local cap on the visible rows; nil = follow the central dock geometry height
 ---@field picture_rows   integer  rows a picture preview gets under its table of facts (blank lines reserved for it)
 ---@field dock            LvimPickerDock  This plugin's OWN docking defaults (namespaced): dock_stack + per-layout force geometry
+---@field start_in_list   boolean  open in normal mode on the list instead of typing in the query
 ---@field debounce_ms     integer  debounce of the query match, in ms (0 = a fresh match on every keystroke)
 ---@field stream_refresh_ms integer  (streamed finders) how often, in ms, the growing pool re-renders while streaming
 ---@field marshal_cap     integer  candidates marshaled into the native matcher per background slice
@@ -154,6 +155,10 @@ return {
     -- differently from lvc and lfz. Needs the `lvim-fuzzy` program (the plugin host lives there).
     plugins = {},
 
+    -- Open every finder in NORMAL mode on the list (`/` or `<C-f>` types the query); false = open typing in the
+    -- query. A call's own `start_in_list` wins.
+    start_in_list = true,
+
     -- The finder keys you can rebind. A value may be a single key or a LIST of keys (all bound to that action);
     -- "" / {} disables an action. The fixed keys — <CR> open, j/k (list) or C-j/C-k (prompt) move, C-d/C-u
     -- scroll the preview, C-f prompt ⇄ list, q/<Esc> close — are listed by the cheatsheet (`help`) too.
@@ -162,6 +167,8 @@ return {
         -- THIS table, so a rebind shows up in it. Also a `help` chip on the finder's footer bar.
         help = "g?",
         mark = "<Tab>", -- toggle the focused row's mark (multi-select)
+        -- (NORMAL mode) open the focused file in the window the finder was opened from and stay in the finder
+        open_keep = "O",
         quickfix = "<C-q>", -- send every marked row (or the focused one) to the quickfix list, then close
         -- (LIVE grep) toggle GREP ⇄ FILTER mode: GREP mode = the typed query drives ripgrep (live search);
         -- FILTER mode = ripgrep is FROZEN at the current results and the typed query fuzzy-filters that loaded
