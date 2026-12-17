@@ -11,7 +11,7 @@ set of keys, and docks as a centred float, a bottom dock, or the message-zone ar
 
 ## Requirements
 
-Requires **Neovim >= 0.12.x**, [lvim-utils](https://github.com/lvim-tech/lvim-utils),
+Requires **Neovim >= 0.13.x**, [lvim-utils](https://github.com/lvim-tech/lvim-utils),
 [lvim-ui](https://github.com/lvim-tech/lvim-ui) and [lvim-fuzzy](https://github.com/lvim-tech/lvim-fuzzy-nvim)
 (the shared matching engine — lvim-fuzzy-core, the same as the terminal finder; its native library is
 required). `fd` (or `rg` / `find`) lists files, `rg` greps. Optional:
