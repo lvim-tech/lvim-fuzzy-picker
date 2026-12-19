@@ -189,5 +189,13 @@ return function(ctx)
             pp.refresh()
         end
         attach_picture(pp)
+        -- the bar has a `play` button on a sound or a video only: told again when that changes
+        local media = preview_is_media and preview_is_media() or false
+        if media ~= (state.footer_media or false) then
+            state.footer_media = media
+            if state.refresh_footer then
+                state.refresh_footer()
+            end
+        end
     end
 end

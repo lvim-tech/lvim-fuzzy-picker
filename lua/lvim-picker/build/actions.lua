@@ -95,8 +95,25 @@ return function(ctx)
     end
     --- `keys.play`: the sound or the video in the preview played by lvim-player, over the preview wherever it is shown (the docked
     --- panel, the peek float above the dock), paused on its first picture; the player has the focus and the keys until `q` / `Esc`.
+    --- Is the file in the preview a sound or a video (lvim-player installed)?
+    ---@return boolean
+    --- The file the preview shows: the async preview's, else the selected row's (the editable file preview).
+    ---@return string?
+    function preview_path()
+        if state.preview_loc and state.preview_loc.path then
+            return state.preview_loc.path
+        end
+        local it = state.filtered and state.filtered[state.sel]
+        local s = it and it._src
+        return type(s) == "table" and type(s.path) == "string" and s.path ~= "" and s.path or nil
+    end
+    function preview_is_media()
+        local path = preview_path()
+        local ok, lp = pcall(require, "lvim-player")
+        return (ok and path and lp.kind(path) ~= nil) and true or false
+    end
     play_preview = function()
-        local path = state.preview_loc and state.preview_loc.path
+        local path = preview_path()
         local ok, lp = pcall(require, "lvim-player")
         if not ok then
             return vim.notify("lvim-picker: the player is not installed (lvim-tech/lvim-player)", vim.log.levels.WARN)
@@ -235,6 +252,11 @@ return function(ctx)
             local tg = keylist(kcfg.preview_toggle)[1]
             if tg then
                 hints[#hints + 1] = { key = klabel(tg), name = "hide" }
+            end
+            -- a sound or a video in the preview: its player (only then: the bar is told again when that changes)
+            local pk = keylist(kcfg.play)[1]
+            if pk and preview_is_media() then
+                hints[#hints + 1] = { key = klabel(pk), name = "play" }
             end
         end
         for _, a in ipairs(opts.keys or {}) do
