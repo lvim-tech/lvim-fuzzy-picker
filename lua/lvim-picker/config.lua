@@ -152,7 +152,7 @@ return {
     -- The picker's own overrides of the plugins' settings (the preview plugins decide WHICH ENGINE shows a file type:
     -- a directory, a table, an archive, text ... — see lvim-fuzzy-plugin-preview). A table per plugin; merged over the
     -- plugin's defaults and the shared `~/.config/lvim-plugins/<name>.toml`, so the picker may map the types
-    -- differently from lvc and lfz. Needs the `lvim-fuzzy` program (the plugin host lives there).
+    -- differently from lvc and lfz. Needs the `lvim-plugin` program (the plugin host).
     plugins = {},
 
     -- Open every finder in NORMAL mode on the list (`/` or `<C-f>` types the query); false = open typing in the

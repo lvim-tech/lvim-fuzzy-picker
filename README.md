@@ -463,7 +463,7 @@ Enter on a file that is not text — a picture, a PDF, a video … — starts th
 which program opens which type is the plugin's configuration — your own layer is `plugins = { ["lvim-fuzzy-plugin-open"] =
 { … } }` in `setup`; the default is `xdg-open`), and the finder stays open. A program that is not installed is said and
 nothing is opened. Text and directories open in this
-editor as before. Without the `lvim-fuzzy` program nothing changes.
+editor as before. Without the `lvim-plugin` program nothing changes.
 
 ## Preview plugins (`plugins`)
 
