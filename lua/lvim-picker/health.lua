@@ -99,6 +99,11 @@ function M.check()
     else
         info("lvim-plugin is not installed — no picture / PDF / archive previews; text previews work as before (optional; install: sh scripts/install.sh)")
     end
+    if which("lvim-player") then
+        ok("lvim-player found — sound and video in the preview (<C-]>)")
+    else
+        info("lvim-player is not installed — no sound or video in the preview (optional; install: sh scripts/install.sh)")
+    end
     -- the modes (git log, processes, docker, …) are defined once, in the modes plugin, served by the plugin host
     if which("lvim-plugin") then
         local modes
