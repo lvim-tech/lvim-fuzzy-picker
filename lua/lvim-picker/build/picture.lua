@@ -39,8 +39,8 @@ return function(ctx)
         local ok = pcall(function()
             old.pl:render_placeholder()
         end)
-        if ok and state.preview_desc then
-            require("lvim-picker.media").paint(panel.buf, state.preview_desc)
+        if ok and (old.desc or state.preview_desc) then
+            require("lvim-picker.media").paint(panel.buf, old.desc or state.preview_desc)
         end
         state._attaching = false
     end
@@ -118,8 +118,8 @@ return function(ctx)
             if pcall(function()
                 old.pl:render_placeholder()
             end) then
-                if state.preview_desc then
-                    require("lvim-picker.media").paint(pp.buf, state.preview_desc)
+                if old.desc or state.preview_desc then
+                    require("lvim-picker.media").paint(pp.buf, old.desc or state.preview_desc)
                 end
                 return
             end
@@ -157,19 +157,29 @@ return function(ctx)
         -- left, the picture beside them — under the facts it would be a strip. The same rule lvc and lfz use
         -- (width >= 60 and at least three times the height).
         local text_w = vim.api.nvim_win_get_width(pp.win) - (info.textoff or 0)
-        local side = text_w >= 60 and text_w >= 3 * win_h
+        -- the file's icon (nothing of it to show): under the facts, in the middle of what is left
+        local icon = type(state.preview_desc) == "table" and type(state.preview_desc.picture) == "table"
+            and state.preview_desc.picture.icon == true
+        local side = not icon and text_w >= 60 and text_w >= 3 * win_h
+        -- above the picture the facts have the whole width: a long value goes on in the rows under it, not off the edge
+        local desc = state.preview_desc
+        if not side and type(desc) == "table" then
+            desc = require("lvim-picker.media").wrap(desc, text_w)
+            head = require("lvim-picker.media").lines(desc)
+        end
         local pl = li.attach(pp.buf, pp.win, pic, {
             header = (not side) and head or nil,
             gutter = side and head or nil,
-            center = false,
+            center = icon,
             max_width = math.max(1, vim.api.nvim_win_get_width(pp.win) - (info.textoff or 0)),
             -- the rows the window has for it — but a window that has not grown to its content yet (this runs
             -- before the panel's relayout) is too short to say: then the rows reserved for it
-            max_height = (win_h > (side and 0 or #head) + 1) and math.min((config or {}).picture_rows or 14, win_h)
+            max_height = (icon and win_h > #head + 3) and (#head + math.max(3, math.floor((win_h - #head) * 0.75)))
+                or (win_h > (side and 0 or #head) + 1) and math.min((config or {}).picture_rows or 14, win_h)
                 or (config or {}).picture_rows or 14,
         })
         if pl then
-            state.preview_placement = { pl = pl, pic = pic, win = pp.win, buf = pp.buf, h = win_h }
+            state.preview_placement = { pl = pl, pic = pic, win = pp.win, buf = pp.buf, h = win_h, desc = desc }
             -- once the panel has settled (its relayout comes after this), look again: a different height
             -- remakes the picture to fit
             vim.defer_fn(function()
@@ -178,8 +188,8 @@ return function(ctx)
                 end
                 attach_picture(state.preview_pan or (state.st and state.st.preview_panel))
             end, 80)
-            if state.preview_desc then
-                require("lvim-picker.media").paint(pp.buf, state.preview_desc)
+            if desc then
+                require("lvim-picker.media").paint(pp.buf, desc)
             end
         end
     end

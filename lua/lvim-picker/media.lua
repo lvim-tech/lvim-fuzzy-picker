@@ -216,6 +216,45 @@ function M.paint(buf, d)
     end
 end
 
+--- The description with every fact's value wrapped to `width` columns (as `M.lines` lays them): a long one goes on in
+--- the rows under it with no label, broken after a `  ·  `, else at a space, else where it ends.
+---@param desc table
+---@param width integer
+---@return table
+function M.wrap(desc, width)
+    local lw = 0
+    for _, row in ipairs(desc.info or {}) do
+        lw = math.max(lw, vim.fn.strdisplaywidth(row[1]))
+    end
+    local vw = math.max(8, width - lw - 3)
+    local info = {}
+    for _, row in ipairs(desc.info or {}) do
+        local label, rest = row[1], tostring(row[2] or "")
+        while vim.fn.strdisplaywidth(rest) > vw do
+            -- the last break that fits: after a `  ·  `, else a space, else hard
+            local cut
+            local fit = vim.fn.strcharpart(rest, 0, vw)
+            -- a break whose text before it fits (the break itself may stand past the edge)
+            local d = vim.fn.strcharpart(rest, 0, vw + 5):match("^.*()  ·  ")
+            if d and d > 1 and d - 1 <= #fit then
+                cut, rest = rest:sub(1, d - 1), rest:sub(d + #"  ·  ")
+            else
+                local sp = vim.fn.strcharpart(rest, 0, vw + 1):match("^.*() ")
+                sp = sp and sp - 1 <= #fit and sp or nil
+                if sp and sp > 1 then
+                    cut, rest = rest:sub(1, sp - 1), rest:sub(sp + 1)
+                else
+                    cut, rest = fit, rest:sub(#fit + 1)
+                end
+            end
+            info[#info + 1] = { label, cut }
+            label = ""
+        end
+        info[#info + 1] = { label, rest }
+    end
+    return vim.tbl_extend("force", {}, desc, { info = info })
+end
+
 --- The facts of a description as lines: the labels right-aligned in a column, the values after them.
 ---@param d table
 ---@return string[]
