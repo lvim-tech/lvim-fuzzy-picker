@@ -187,6 +187,10 @@ return {
         preview_toggle = "<C-p>",
         preview_line_down = "<C-e>",
         preview_line_up = "<C-y>",
+        -- a SOUND or a VIDEO in the preview: its player (lvim-player) over the preview, paused on the first picture, with
+        -- the focus and the player's keys (space, h / l, j / k, f the whole screen, q / Esc close it). As ctrl-] in lfz.
+        -- Bound in the query input and on the list.
+        play = "<C-]>",
         -- OPEN IN A SPLIT of the window the finder was opened from: a NORMAL key (`n`, plain — on the list) and
         -- an INSERT key (`i`, a Ctrl chord — plain keys type into the query) per method.
         open_methods = {

@@ -93,6 +93,30 @@ return function(ctx)
             end
         end)
     end
+    --- `keys.play`: the sound or the video in the preview played by lvim-player, over the preview wherever it is shown (the docked
+    --- panel, the peek float above the dock), paused on its first picture; the player has the focus and the keys until `q` / `Esc`.
+    play_preview = function()
+        local path = state.preview_loc and state.preview_loc.path
+        local ok, lp = pcall(require, "lvim-player")
+        if not ok then
+            return vim.notify("lvim-picker: the player is not installed (lvim-tech/lvim-player)", vim.log.levels.WARN)
+        end
+        if not (path and lp.kind(path)) then
+            return vim.notify("lvim-picker: not a sound or a video", vim.log.levels.INFO)
+        end
+        local st = state.st
+        local target = state.preview_pan or (st and st.preview_panel)
+        if st and st.preview_hidden then
+            target = nil
+        elseif st and st.preview_side == "dynamic" and st.dyn then
+            target = { win = st.dyn.win }
+        end
+        if not (target and target.win and api.nvim_win_is_valid(target.win)) then
+            return vim.notify("lvim-picker: the preview is hidden", vim.log.levels.INFO)
+        end
+        vim.cmd("stopinsert")
+        lp.open({ win = target.win, path = vim.fn.fnamemodify(path, ":p"), paused = true })
+    end
     --- Open the focused row in the window the finder was opened from and STAY in the finder (`keys.open_keep`).
     --- Only a row that stands for a file or a buffer: another finder's confirm (a command, a colorscheme …) is
     --- not an "open", and some of them type into whatever has the cursor.

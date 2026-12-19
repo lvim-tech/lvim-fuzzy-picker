@@ -248,6 +248,12 @@ return function(ctx)
                         local function imap(lhs, fn)
                             vim.keymap.set("i", lhs, fn, { buffer = buf, nowait = true, silent = true })
                         end
+                        -- a sound or a video in the preview: its player (config.keys.play)
+                        for _, k in ipairs(keylist(kcfg.play)) do
+                            imap(k, function()
+                                play_preview()
+                            end)
+                        end
                         -- open in a split while typing (config.keys.open_methods.<method>.i — Ctrl chords)
                         for method, m in pairs({ vsplit = "vsplit", hsplit = "split" }) do
                             local km = (kcfg.open_methods or {})[method]
