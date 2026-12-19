@@ -119,16 +119,28 @@ function M.show(path, list, o)
     for _, c in ipairs(list.items) do
         w = math.max(w, vim.fn.strdisplaywidth(c.label))
     end
-    local labels = {}
+    local labels, spans = {}, {}
     for i, c in ipairs(list.items) do
         local cmd = c.command or "the editor (Neovim)"
-        labels[i] = (c.default and "★ " or "  ") .. c.label .. string.rep(" ", w - vim.fn.strdisplaywidth(c.label) + 2) .. cmd
+        local mark = c.default and "★ " or "  "
+        local name = c.label .. string.rep(" ", w - vim.fn.strdisplaywidth(c.label) + 2)
+        labels[i] = mark .. name .. cmd
+        -- as lvc and lfz draw it: the program that opens it now yellow, the others teal, the commands blue
+        local n0, c0 = #mark, #mark + #name
+        spans[i] = {
+            { 0, #mark, "LvimUiChoiceDefault" },
+            { n0, n0 + #c.label, c.default and "LvimUiChoiceDefault" or "LvimUiChoiceName" },
+            { c0, c0 + #cmd, "LvimUiChoiceCommand" },
+        }
     end
     local for_ext = list.ext ~= "" and ("." .. list.ext) or "this name"
     vim.cmd("stopinsert")
     require("lvim-ui").select({
         title = "Open " .. vim.fn.fnamemodify(path, ":t") .. " with",
         items = labels,
+        item_hls = function(i)
+            return spans[i]
+        end,
         origin = vim.api.nvim_get_current_win(),
         actions = {
             {
