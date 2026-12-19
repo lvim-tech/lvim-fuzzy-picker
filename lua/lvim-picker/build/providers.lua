@@ -228,6 +228,9 @@ return function(ctx)
                 map(keylist(kcfg.quickfix), to_quickfix)
                 map(keylist(kcfg.open_keep), confirm_keep)
                 map(keylist(kcfg.play), play_preview)
+                if opts.preview_file_of then
+                    map(keylist(kcfg.open_with), open_with)
+                end
                 -- open in a split (config.keys.open_methods.<method>.n — plain keys, the list is in normal mode)
                 for method, m in pairs({ vsplit = "vsplit", hsplit = "split" }) do
                     local km = (kcfg.open_methods or {})[method]

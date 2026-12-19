@@ -254,6 +254,14 @@ return function(ctx)
                                 play_preview()
                             end)
                         end
+                        -- the programs the file can be opened with (config.keys.open_with)
+                        if opts.preview_file_of then
+                            for _, k in ipairs(keylist(kcfg.open_with)) do
+                                imap(k, function()
+                                    open_with()
+                                end)
+                            end
+                        end
                         -- open in a split while typing (config.keys.open_methods.<method>.i — Ctrl chords)
                         for method, m in pairs({ vsplit = "vsplit", hsplit = "split" }) do
                             local km = (kcfg.open_methods or {})[method]

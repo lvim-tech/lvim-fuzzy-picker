@@ -134,6 +134,43 @@ return function(ctx)
         vim.cmd("stopinsert")
         lp.open({ win = target.win, path = vim.fn.fnamemodify(path, ":p"), paused = true })
     end
+    --- The programs the focused row's file can be opened with (`keys.open_with`, lvim-picker.openwith). File finders only.
+    open_with = function()
+        local it = state.filtered[state.sel]
+        if not (it and opts.preview_file_of) then
+            return
+        end
+        local loc = opts.preview_file_of(it._src)
+        local path = loc and loc.path
+        if not path or path == "" or vim.fn.isdirectory(path) == 1 then
+            return vim.notify("open with: choose a file", vim.log.levels.INFO)
+        end
+        vim.cmd("stopinsert")
+        local media = require("lvim-picker.media")
+        require("lvim-picker.openwith").open(vim.fn.fnamemodify(path, ":p"), {
+            host = media.host(),
+            tool = "lvim-fuzzy-picker",
+            -- the editor: the finder closes, the file opens in the window it was opened from
+            editor = function(p)
+                state.handled = true
+                if state.st then
+                    state.st.close()
+                end
+                if opener and api.nvim_win_is_valid(opener) then
+                    pcall(api.nvim_set_current_win, opener)
+                end
+                vim.cmd("edit " .. vim.fn.fnameescape(p))
+            end,
+            -- the plugin hosts read the new default when they start again (on the next call)
+            restart = function()
+                media.host().stop()
+                local ok, cp = pcall(require, "lvim-commander.plugins")
+                if ok and cp.stop then
+                    pcall(cp.stop)
+                end
+            end,
+        })
+    end
     --- Open the focused row in the window the finder was opened from and STAY in the finder (`keys.open_keep`).
     --- Only a row that stands for a file or a buffer: another finder's confirm (a command, a colorscheme …) is
     --- not an "open", and some of them type into whatever has the cursor.
@@ -235,6 +272,10 @@ return function(ctx)
             if v and x then
                 hints[#hints + 1] = { key = klabel(v) .. "/" .. klabel(x):gsub("^C%-", ""), name = "split" }
             end
+        end
+        local ow = keylist(kcfg.open_with)[1]
+        if ow and opts.preview_file_of then
+            hints[#hints + 1] = { key = klabel(ow), name = "open with" }
         end
         if preview_provider then
             hints[#hints + 1] = { key = "C-d/u", name = "preview" }

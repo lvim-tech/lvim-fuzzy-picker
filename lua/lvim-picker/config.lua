@@ -191,6 +191,10 @@ return {
         -- the focus and the player's keys (space, h / l, j / k, f the whole screen, q / Esc close it). As ctrl-] in lfz.
         -- Bound in the query input and on the list.
         play = "<C-]>",
+        -- OPEN WITH… a program of your choice: the programs the file can be opened with (the open plugin's list, as lvc's
+        -- `aO` and lfz's ctrl-o); Enter opens it once, `d` makes the program the default for the file's extension.
+        -- File finders only. Bound in the query input and on the list.
+        open_with = "<C-o>",
         -- OPEN IN A SPLIT of the window the finder was opened from: a NORMAL key (`n`, plain — on the list) and
         -- an INSERT key (`i`, a Ctrl chord — plain keys type into the query) per method.
         open_methods = {

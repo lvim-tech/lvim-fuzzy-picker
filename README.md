@@ -84,6 +84,10 @@ typing instead, and a call's own `start_in_list` wins over the setting.
 
 `<CR>` opens the focused row and closes the finder. `O` (`keys.open_keep`) opens the focused file in the window
 the finder was opened from and stays in the finder.
+`<C-o>` (`keys.open_with`, file finders) lists the programs the focused file can be opened with — the one that
+opens it now (★), the open plugin's, the desktop's for its type, the editor — as lvc's `aO` and lfz's ctrl-o: `<CR>`
+opens it once with the chosen one, `d` makes it the default for the file's extension (written into the shared
+`~/.config/lvim-plugins/lvim-fuzzy-plugin-open.toml`). The finder stays under the list.
 
 ### Keymap cheatsheet
 

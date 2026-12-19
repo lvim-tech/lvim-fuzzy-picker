@@ -73,6 +73,11 @@ A finder opens in NORMAL mode on the list; `/` or <C-f> types the query.
 the focused file in the window the finder was opened from and stays in the
 finder.
 
+<C-o> (`keys.open_with`, file finders) lists the programs the focused file
+can be opened with, as lvc's `aO` and lfz's ctrl-o: <CR> opens it once with
+the chosen one, `d` makes it the default for the file's extension (written
+into the shared `~/.config/lvim-plugins/lvim-fuzzy-plugin-open.toml`).
+
 KEYMAP CHEATSHEET                                              *lvim-picker-help*
 
 <Esc> (off the query, onto the list) then `g?` — or the `help` chip on the footer

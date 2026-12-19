@@ -29,6 +29,7 @@ local HELP = {
     { "preview_prev", "turn the preview the other way" },
     { "preview_toggle", "hide / show the preview, wherever it is" },
     { "play", "a sound or a video in the preview: its player (lvim-player)" },
+    { "open_with", "open the file with a program of your choice (d: the default for its extension)" },
     { "grep_filter", "live grep: toggle GREP ⇄ FILTER" },
     { "grep_scope", "grep filter: scope line → path → file" },
     { "move", "move the selection (C-j / C-k while typing)", fixed = "j / k" },
